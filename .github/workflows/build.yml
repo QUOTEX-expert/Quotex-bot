@@ -19,10 +19,17 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Unpack project zip if needed
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts | head -n 1)" ]; then
+            Z=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
+            if [ -z "$Z" ]; then echo "No project files and no zip found in repo"; exit 1; fi
+            unzip -q "$Z" -d _project
+          fi
+
       - name: Build debug APK
         run: |
           F=$(find . -name settings.gradle.kts | head -n 1)
-          if [ -z "$F" ]; then echo "settings.gradle.kts not found in repo"; exit 1; fi
           cd "$(dirname "$F")"
           gradle assembleDebug --no-daemon
 
